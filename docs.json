@@ -123,6 +123,7 @@
                   "pages/pagamentos/cartao-de-credito",
                   "pages/pagamentos/parcelamento",
                   "pages/pagamentos/repasse-de-taxa",
+                  "pages/pagamentos/desconto-pix",
                   "pages/pagamentos/one-click-buy",
                   "pages/pagamentos/apple-pay-google-pay",
                   "pages/pagamentos/boleto",

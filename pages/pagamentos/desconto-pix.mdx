@@ -1,0 +1,145 @@
+---
+title: 'Desconto para pagamento no Pix'
+sidebarTitle: 'Desconto no Pix'
+description: 'Dê um desconto em porcentagem ou valor fixo para quem paga com Pix, no checkout, no link de pagamento e no plugin Shopify, com a opção de acumular ou não com cupom.'
+icon: 'tag'
+---
+
+Com o desconto no Pix, quem escolhe Pix no checkout paga menos. Você define o desconto em porcentagem ou em valor fixo, e o cliente vê o preço com desconto antes de pagar. Cartão e boleto continuam com o preço normal.
+
+## Quando usar o desconto no Pix
+
+O Pix cai na hora e tem uma taxa menor que a do cartão. O desconto é um incentivo para o cliente escolher o Pix, como no "5% off no Pix" das lojas online.
+
+| | Sem desconto | Com desconto de 5% |
+|---|---|---|
+| Produto de R$ 100,00 no Pix | R$ 100,00 | **R$ 95,00** |
+| Produto de R$ 100,00 no cartão ou boleto | R$ 100,00 | R$ 100,00 |
+| O que você recebe no Pix | R$ 100,00 menos a taxa | R$ 95,00 menos a taxa |
+
+O desconto sai do que você recebe: a taxa do Pix é calculada sobre o valor com desconto.
+
+## Como funciona o desconto no Pix
+
+- **Porcentagem ou valor fixo.** Até 90% do preço, ou um valor em reais. A cobrança no Pix nunca fica abaixo de R$ 1,00.
+- **Vale só no Pix.** O checkout mostra um selo com o desconto ao lado do Pix e, com outro método selecionado, um aviso com o valor no Pix. Cartão, boleto, Apple Pay e Google Pay cobram o preço normal.
+- **No checkout avulso, no link de pagamento e no plugin Shopify.** Assinaturas e Pix Automático não têm desconto.
+- **Com frete**, como no carrinho da Shopify, o desconto vale só sobre os produtos. O frete é cobrado cheio.
+- **No reembolso**, o cliente recebe de volta o que pagou, com o desconto.
+
+### Desconto no Pix e cupom
+
+Você escolhe se o desconto no Pix **acumula** com o cupom:
+
+| | Acumula | Não acumula |
+|---|---|---|
+| Como calcula | Primeiro o cupom, depois o Pix sobre o que sobrou | Vale o maior dos dois descontos |
+| R$ 100,00 com cupom de 10% e Pix de 5% | R$ 100,00 → R$ 90,00 → **R$ 85,50** | **R$ 90,00** (o cupom é maior) |
+| R$ 100,00 com cupom de 3% e Pix de 5% | R$ 100,00 → R$ 97,00 → **R$ 92,15** | **R$ 95,00** (o Pix é maior) |
+
+Sem acumular, quando o desconto no Pix é maior, o checkout mostra o cupom riscado, e ele não é consumido.
+
+O desconto no Pix depende de a sua conta estar habilitada para ele. Se a opção não aparece no dashboard, ou se a API responde `Desconto no Pix não está habilitado para esta loja`, fale com o suporte.
+
+## Pelo dashboard
+
+1. Vá em **Sua Loja → Cobranças** e clique em **Criar cobrança**, ou em **Sua Loja → Links de pagamento** e clique em **Criar link de pagamento**.
+2. Em **Métodos de pagamento**, selecione **Pix**.
+3. Ligue **Desconto para pagamento no Pix**.
+4. Escolha **Porcentagem** ou **Valor fixo** e informe o desconto. Abaixo, aparece o exemplo do valor no Pix, como "R$ 100,00 → R$ 95,00 no Pix".
+5. Se o checkout tiver cupom, escolha se o desconto **acumula com cupom**.
+6. Salve.
+
+Num link de pagamento que já existe, o desconto fica em **Editar métodos de pagamento**, na página do link. Tirar o Pix dos métodos remove o desconto.
+
+### No plugin Shopify
+
+Em **Integração → Plugins → Shopify**, com **Pix** marcado, ligue **Desconto para pagamento no Pix** e salve. Todo carrinho da sua loja Shopify passa a ter o desconto no Pix, só sobre os produtos. O pedido criado na Shopify sai pago, com o desconto numa linha **Desconto Pix**.
+
+## Pela API
+
+Envie `pix.discount` ao [criar o checkout](/pages/payment/create) ou ao [criar o link de pagamento](/pages/payment-links/create):
+
+| Campo | Tipo | Descrição |
+|---|---|---|
+| `pix.discount.kind` | `PERCENTAGE` ou `FIXED` | Porcentagem ou valor fixo |
+| `pix.discount.value` | inteiro | Em `PERCENTAGE`, em centésimos de porcento: `500` é 5%, até `9000` (90%). Em `FIXED`, em centavos: `1000` é R$ 10,00 |
+| `pix.discount.stackWithCoupons` | booleano | `true` acumula com o cupom; `false` vale o maior dos dois |
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.abacatepay.com/v2/checkouts/create \
+  -H "Authorization: Bearer $ABACATEPAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [{ "id": "prod_abc123xyz", "quantity": 1 }],
+    "methods": ["PIX", "CARD"],
+    "pix": {
+      "discount": { "kind": "PERCENTAGE", "value": 500, "stackWithCoupons": false }
+    }
+  }'
+```
+
+```js Node.js
+const response = await fetch('https://api.abacatepay.com/v2/checkouts/create', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${process.env.ABACATEPAY_API_KEY}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    items: [{ id: 'prod_abc123xyz', quantity: 1 }],
+    methods: ['PIX', 'CARD'],
+    pix: {
+      discount: { kind: 'PERCENTAGE', value: 500, stackWithCoupons: false },
+    },
+  }),
+})
+
+const { data, error } = await response.json()
+if (error) throw new Error(error)
+
+// Mande o cliente para o checkout
+console.log(data.url) // https://app.abacatepay.com/pay/bill_...
+```
+</CodeGroup>
+
+A resposta e o [Buscar checkout](/pages/payment/one) trazem o desconto em `pix.discount`, ou `null` sem desconto. Depois do pagamento, `paidAmount` é o valor que o cliente pagou, com o desconto.
+
+### Erros do desconto no Pix
+
+| Erro | Quando acontece |
+|---|---|
+| `Desconto no Pix não está habilitado para esta loja` | A sua conta ainda não está habilitada. Fale com o suporte |
+| `Desconto no Pix exige PIX nos métodos` | `PIX` não está em `methods` |
+| `Desconto no Pix não está disponível para assinaturas` | O checkout é de assinatura, ou tem produto com ciclo |
+| `Desconto Pix deve ser um inteiro positivo` | `value` é zero, negativo ou fracionado |
+| `Desconto Pix não pode passar de 90%` | `PERCENTAGE` com `value` acima de `9000` |
+| `Desconto Pix deixa a cobrança abaixo de R$ 1,00` | `FIXED` deixaria menos de R$ 1,00 para pagar |
+
+## Testar no Modo Teste
+
+O desconto funciona no [Modo Teste](/pages/comecar/modo-teste) como em produção: crie o checkout com `pix.discount`, abra o link, escolha Pix e confira o valor com desconto. Pague com **Simular pagamento** e veja o `paidAmount` com o desconto.
+
+## Perguntas frequentes
+
+<AccordionGroup>
+  <Accordion title="O desconto vale no cartão ou no boleto?">
+    Não. Só o Pix tem desconto. Cartão, boleto, Apple Pay e Google Pay cobram o preço normal.
+  </Accordion>
+  <Accordion title="Funciona em assinatura?">
+    Não. O desconto no Pix vale no checkout avulso, no link de pagamento e no plugin Shopify.
+  </Accordion>
+  <Accordion title="E se o cliente usar um cupom?">
+    Depende do que você escolheu. Acumulando, o Pix é aplicado sobre o valor com cupom. Sem acumular, o cliente paga o maior dos dois descontos.
+  </Accordion>
+  <Accordion title="O desconto vale sobre o frete?">
+    Não. No carrinho da Shopify, o desconto vale só sobre os produtos, e o frete é cobrado cheio.
+  </Accordion>
+  <Accordion title="A taxa do Pix muda?">
+    A taxa do Pix é calculada sobre o valor que o cliente pagou, já com o desconto.
+  </Accordion>
+  <Accordion title="Dá para mudar o desconto de um link que já existe?">
+    Sim. Na página do link, em **Editar métodos de pagamento**. Pela API, o desconto é definido na criação.
+  </Accordion>
+</AccordionGroup>
