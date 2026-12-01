@@ -18,6 +18,7 @@ Com o plugin Shopify, o botão de finalizar compra da sua loja leva o cliente ao
 - **Preços e estoque vêm da Shopify.** Na hora da compra, a AbacatePay consulta na Shopify o preço atual de cada produto do carrinho e se ele está disponível. O cliente não consegue mudar o preço pelo navegador.
 - **O pedido é criado na Shopify depois do pagamento.** Ele chega pago, com os produtos e o cliente. Com a opção **Atualizar estoque** ligada, o estoque dos produtos vendidos é baixado.
 - **Os botões de compra expressa ficam ocultos.** Botões como **Comprar agora**, Shop Pay e outras carteiras levariam o cliente ao checkout da Shopify, então o script os esconde.
+- **Desconto no Pix (opcional).** Você pode dar desconto para quem paga com Pix. Veja [Desconto no Pix](#desconto-no-pix).
 
 ---
 
@@ -126,8 +127,12 @@ Com o plugin Shopify, o botão de finalizar compra da sua loja leva o cliente ao
     </Warning>
   </Step>
 
-  <Step title="Personalize o checkout (opcional)">
-    No dashboard da AbacatePay, acesse **Personalizar checkout** e escolha o layout **Shopify**. Ele mostra contato e pagamento numa página só, com o resumo do pedido ao lado.
+  <Step title="Personalize o checkout">
+    No dashboard da AbacatePay, acesse **Personalizar checkout** e escolha o layout **Shopify**. Ele mostra contato, entrega e pagamento numa página só, com o resumo do pedido ao lado.
+
+    <Warning>
+      Se a sua loja vende **produtos com frete**, o layout **Shopify** é obrigatório. É nele que o cliente informa o endereço e escolhe o frete. Nos outros layouts, o checkout não pede o frete e o pagamento não é concluído.
+    </Warning>
 
     Você pode ajustar a **logo**, a **cor do botão** e o **texto do rodapé**.
   </Step>
@@ -147,10 +152,31 @@ Pronto! Sua loja Shopify já vende com o checkout da AbacatePay. 🥑
 
 ---
 
+## Desconto no Pix
+
+Você pode dar desconto para quem paga com Pix, em porcentagem (por exemplo, 5%) ou em valor fixo. Cartão continua com o preço normal.
+
+1. No dashboard da AbacatePay, vá em **Integração → Plugins → Shopify**.
+2. Com **Pix** marcado em **Formas de pagamento**, ligue **Desconto para pagamento no Pix**.
+3. Escolha **Porcentagem** ou **Valor fixo**, informe o desconto e clique em **Salvar**.
+
+Não precisa mexer em nada na Shopify. A partir daí:
+
+- **Vale para os próximos carrinhos.** Um carrinho que já foi para o checkout mantém o valor que tinha.
+- **O desconto vale só sobre os produtos.** O frete é cobrado cheio. Por exemplo, produto de R$ 100,00 + frete de R$ 20,00 com 5% no Pix: R$ 95,00 + R$ 20,00 = **R$ 115,00**.
+- **No checkout**, o cliente vê o desconto ao lado do Pix e o valor final no resumo antes de pagar.
+- **Na Shopify**, o pedido chega pago, com o desconto numa linha **Desconto Pix**. O total do pedido bate com o que o cliente pagou.
+- **O desconto sai do que você recebe**, e a taxa do Pix é calculada sobre o valor com desconto.
+- O valor no Pix nunca fica abaixo de R$ 1,00.
+
+Para mudar ou desligar, volte na mesma tela, ajuste e salve. O desconto no Pix depende de a sua conta estar habilitada; se a opção não aparece, fale com o suporte. Veja [Desconto no Pix](/pages/pagamentos/desconto-pix#no-plugin-shopify) para os detalhes.
+
+---
+
 ## Considerações finais
 
 - **Teste antes de divulgar.** Faça um pedido completo antes de mandar tráfego para a loja.
-- **Cupons e descontos da Shopify** não são aplicados no checkout da AbacatePay. O cliente paga o preço do produto na Shopify.
+- **Cupons e descontos da Shopify** não são aplicados no checkout da AbacatePay. O cliente paga o preço do produto na Shopify. Para incentivar o Pix, use o [Desconto no Pix](#desconto-no-pix).
 - **Não remova escopos** nem desinstale o app depois da instalação. Sem acesso, a AbacatePay não consegue criar os pedidos pagos.
 - O pedido criado pela AbacatePay leva a tag `abacatepay`, e o pagamento aparece com o gateway **AbacatePay**.
 
