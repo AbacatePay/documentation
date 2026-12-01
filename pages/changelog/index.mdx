@@ -11,6 +11,18 @@ Feedbacks também são bem-vindos no nosso Discord (#dev).
 
 ## Atualizações Recentes
 
+<Update label="27 de Nov, 2026">
+## Desconto para pagamento no Pix
+
+- **Desconto no Pix.** `POST /v2/checkouts/create` e `POST /v2/payment-links/create` aceitam `pix.discount` (`kind`: `PERCENTAGE` em centésimos de porcento ou `FIXED` em centavos, `value` e `stackWithCoupons`). Quem paga com Pix paga menos; cartão e boleto seguem com o preço normal. A cobrança no Pix nunca fica abaixo de R$ 1,00, e assinaturas não têm desconto.
+- **Com cupom.** Com `stackWithCoupons: true`, o Pix é aplicado sobre o valor com cupom. Com `false`, o cliente paga o maior dos dois descontos, e o cupom não é consumido quando o Pix vence.
+- **No checkout.** Selo com o desconto ao lado do Pix, aviso com o valor no Pix quando outro método está selecionado e linha "Desconto no Pix" no resumo, nos três layouts.
+- **No dashboard e no plugin Shopify.** O desconto pode ser ligado ao criar cobrança e link de pagamento, ao editar os métodos do link e na integração Shopify, onde vale só sobre os produtos e o pedido sai pago com a linha "Desconto Pix".
+- **Cupom nos layouts Shopify e Etapas.** O checkout desses layouts ganhou o campo de cupom.
+
+A funcionalidade é liberada por conta. Veja [Desconto no Pix](/pages/pagamentos/desconto-pix).
+</Update>
+
 <Update label="17 de Nov, 2026">
 ## Cupom e repasse de taxa no checkout transparente
 

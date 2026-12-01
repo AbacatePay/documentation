@@ -1247,6 +1247,44 @@ paths:
                         `methods`.
                       default: false
                       example: true
+                pix:
+                  type: object
+                  description: >-
+                    Configuração do pagamento por Pix. Só tem efeito quando `methods` inclui
+                    `PIX`. Veja [Desconto no Pix](/pages/pagamentos/desconto-pix).
+                  additionalProperties: false
+                  properties:
+                    discount:
+                      type: object
+                      description: >-
+                        Desconto para quem paga com Pix. Não vale em assinatura. A
+                        cobrança no Pix nunca fica abaixo de R$ 1,00.
+                      additionalProperties: false
+                      required:
+                        - kind
+                        - value
+                        - stackWithCoupons
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - PERCENTAGE
+                            - FIXED
+                          description: Porcentagem ou valor fixo.
+                          example: PERCENTAGE
+                        value:
+                          type: integer
+                          minimum: 1
+                          description: >-
+                            Em `PERCENTAGE`, centésimos de porcento (`500` é 5%, máximo
+                            `9000`). Em `FIXED`, centavos.
+                          example: 500
+                        stackWithCoupons:
+                          type: boolean
+                          description: >-
+                            `true` aplica o Pix sobre o valor com cupom; `false` cobra o
+                            maior dos dois descontos.
+                          example: false
       responses:
         '200':
           description: Cobrança criada com sucesso.
@@ -1629,6 +1667,44 @@ paths:
                         `methods`.
                       default: false
                       example: true
+                pix:
+                  type: object
+                  description: >-
+                    Configuração do pagamento por Pix. Só tem efeito quando `methods` inclui
+                    `PIX`. Veja [Desconto no Pix](/pages/pagamentos/desconto-pix).
+                  additionalProperties: false
+                  properties:
+                    discount:
+                      type: object
+                      description: >-
+                        Desconto para quem paga com Pix. Não vale em assinatura. A
+                        cobrança no Pix nunca fica abaixo de R$ 1,00.
+                      additionalProperties: false
+                      required:
+                        - kind
+                        - value
+                        - stackWithCoupons
+                      properties:
+                        kind:
+                          type: string
+                          enum:
+                            - PERCENTAGE
+                            - FIXED
+                          description: Porcentagem ou valor fixo.
+                          example: PERCENTAGE
+                        value:
+                          type: integer
+                          minimum: 1
+                          description: >-
+                            Em `PERCENTAGE`, centésimos de porcento (`500` é 5%, máximo
+                            `9000`). Em `FIXED`, centavos.
+                          example: 500
+                        stackWithCoupons:
+                          type: boolean
+                          description: >-
+                            `true` aplica o Pix sobre o valor com cupom; `false` cobra o
+                            maior dos dois descontos.
+                          example: false
                 customerId:
                   type: string
                   description: >
@@ -6019,6 +6095,30 @@ components:
               type: boolean
               description: Se a taxa do cartão é repassada ao cliente.
               example: false
+        pix:
+          type: object
+          description: Configuração do pagamento por Pix enviada na criação.
+          properties:
+            discount:
+              type: object
+              nullable: true
+              description: >-
+                Desconto para quem paga com Pix, ou `null` sem desconto. Veja
+                [Desconto no Pix](/pages/pagamentos/desconto-pix).
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - PERCENTAGE
+                    - FIXED
+                  example: PERCENTAGE
+                value:
+                  type: integer
+                  description: Centésimos de porcento em `PERCENTAGE`, centavos em `FIXED`.
+                  example: 500
+                stackWithCoupons:
+                  type: boolean
+                  example: false
         customerFee:
           type: integer
           nullable: true
