@@ -1,0 +1,20 @@
+---
+title: Listar evidências
+openapi: 'GET /disputes/evidence/list'
+---
+
+Lista as evidências enviadas para uma disputa, da mais recente para a mais antiga, com o `status` de cada uma.
+
+<Card horizontal>
+  Requer a permissão `DISPUTE:READ`.
+</Card>
+
+| `status` | Significado |
+| -------- | ----------- |
+| `PENDING_UPLOAD` | Aguardando o arquivo e a [confirmação](/pages/disputes/evidence-confirm). |
+| `QUEUED` | Na fila para a Woovi. |
+| `SENDING` | Sendo enviada. |
+| `SENT` | A Woovi recebeu. `sentAt` traz a data. |
+| `FAILED` | Não foi enviada. O motivo está em `error`. |
+
+Se a disputa não existe na sua conta, a API responde `400` com `Dispute not found`.

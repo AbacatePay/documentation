@@ -302,6 +302,16 @@
                 ]
               },
               {
+                "group": "Disputas",
+                "pages": [
+                  "pages/disputes/list",
+                  "pages/disputes/get",
+                  "pages/disputes/evidence-create",
+                  "pages/disputes/evidence-confirm",
+                  "pages/disputes/evidence-list"
+                ]
+              },
+              {
                 "group": "Extrato",
                 "pages": [
                   "pages/bank-statement/list"

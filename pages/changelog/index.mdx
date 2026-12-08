@@ -11,6 +11,16 @@ Feedbacks também são bem-vindos no nosso Discord (#dev).
 
 ## Atualizações Recentes
 
+<Update label="08 de Dez, 2026">
+## Disputas e envio de evidências pela API
+
+- **Consultar disputas.** `GET /v2/disputes/list` e `GET /v2/disputes/get`, com a permissão `DISPUTE:READ`. O campo `canSubmitEvidence` diz se a disputa aceita evidência pela API.
+- **Enviar evidências de MED.** Para MED de Pix da Woovi: `POST /v2/disputes/evidence` devolve um link para subir o arquivo (JPG, PNG ou PDF, até 10 MB), e `POST /v2/disputes/evidence/confirm` coloca a evidência na fila para a Woovi. Exigem a permissão `DISPUTE:RESPOND`.
+- **Acompanhar o envio.** `GET /v2/disputes/evidence/list` mostra cada evidência como `QUEUED`, `SENT` ou `FAILED`, com o motivo da falha.
+
+Veja [Enviar evidência](/pages/disputes/evidence-create).
+</Update>
+
 <Update label="27 de Nov, 2026">
 ## Desconto para pagamento no Pix
 

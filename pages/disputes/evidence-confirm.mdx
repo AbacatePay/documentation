@@ -1,0 +1,26 @@
+---
+title: Confirmar evidência
+openapi: 'POST /disputes/evidence/confirm'
+---
+
+Confirma que o arquivo foi enviado para o `uploadUrl` devolvido por [Enviar evidência](/pages/disputes/evidence-create). A resposta vem com `status` `QUEUED`, e a evidência é enviada à Woovi em segundo plano, normalmente em segundos.
+
+<Card horizontal>
+  Requer a permissão `DISPUTE:RESPOND`.
+</Card>
+
+Acompanhe o envio em [Listar evidências](/pages/disputes/evidence-list):
+
+- `SENT`: a Woovi recebeu a evidência. O arquivo também aparece em `attachments` da disputa.
+- `FAILED`: a evidência não foi enviada, e o motivo está em `error`. Por exemplo, a disputa foi encerrada ou o prazo passou antes do envio.
+
+Se a Woovi estiver fora do ar, tentamos de novo sozinhos, com intervalos crescentes, até 8 vezes. Você não precisa reenviar.
+
+A confirmação pode ser repetida: se a evidência já saiu de `PENDING_UPLOAD`, a API só devolve o status atual.
+
+## Erros
+
+| `error` | Causa |
+| ------- | ----- |
+| `Evidence not found` | O `id` não existe na sua conta. |
+| `File was not uploaded yet` | O arquivo ainda não chegou no `uploadUrl`. Suba o arquivo e confirme de novo. Se o link já expirou, a evidência vai para `FAILED` e é preciso começar outro envio. |

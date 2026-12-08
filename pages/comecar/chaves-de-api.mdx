@@ -65,6 +65,8 @@ Dê a cada chave só as permissões que a integração usa: uma chave só para l
 | `SUB_ACCOUNT:WITHDRAW` | `POST /sub-accounts/withdraw` |
 | `STORE:READ` | `GET /stores/get` |
 | `BANK_STATEMENT:READ` | `GET /bank-statement/list` |
+| `DISPUTE:READ` | `GET /disputes/list`, `GET /disputes/get`, `GET /disputes/evidence/list` |
+| `DISPUTE:RESPOND` | `POST /disputes/evidence`, `POST /disputes/evidence/confirm` |
 
 Cada página de endpoint também diz, no topo, qual permissão ele exige.
 

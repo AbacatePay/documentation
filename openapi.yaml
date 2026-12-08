@@ -5305,6 +5305,253 @@ paths:
                     type: string
                     description: Mensagem de erro indicando que o webhook não foi encontrado.
                     example: Webhook não encontrado.
+  /disputes/list:
+    get:
+      summary: Listar disputas
+      description: Lista as disputas da sua conta, da mais recente para a mais antiga, com paginação.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/QueryAfter'
+        - $ref: '#/components/parameters/QueryBefore'
+        - $ref: '#/components/parameters/QueryLimit'
+        - name: id
+          in: query
+          description: Filtra por identificador da disputa.
+          required: false
+          schema:
+            type: string
+            example: dsp_abc123xyz
+        - name: status
+          in: query
+          description: Filtra pelo status da disputa.
+          required: false
+          schema:
+            type: string
+            enum:
+              - PENDING
+              - ACCEPTED
+              - REJECTED
+              - EXPIRED
+        - name: paymentMethodKind
+          in: query
+          description: Filtra pela forma de pagamento da venda contestada.
+          required: false
+          schema:
+            type: string
+            enum:
+              - PIX
+              - PIX_QRCODE
+              - CARD
+              - BOLETO
+      responses:
+        '200':
+          description: Lista de disputas retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Dispute'
+                  success:
+                    $ref: '#/components/schemas/Success'
+                  error:
+                    type: string
+                    nullable: true
+                    example: null
+                  pagination:
+                    $ref: '#/components/schemas/PaginationCursor'
+        '400':
+          $ref: '#/components/responses/DisputeError'
+        '401':
+          $ref: '#/components/responses/DisputeUnauthorized'
+  /disputes/get:
+    get:
+      summary: Buscar disputa
+      description: Retorna uma disputa pelo `id`, com a venda contestada.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: query
+          description: Identificador da disputa.
+          required: true
+          schema:
+            type: string
+            example: dsp_abc123xyz
+      responses:
+        '200':
+          description: Disputa retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DisputeDetail'
+                  success:
+                    $ref: '#/components/schemas/Success'
+                  error:
+                    type: string
+                    nullable: true
+                    example: null
+        '400':
+          $ref: '#/components/responses/DisputeError'
+        '401':
+          $ref: '#/components/responses/DisputeUnauthorized'
+  /disputes/evidence:
+    post:
+      summary: Enviar evidência
+      description: >-
+        Reserva o envio de um arquivo de evidência para uma disputa e devolve um link para você subir o arquivo.
+        Depois do upload, chame `POST /disputes/evidence/confirm`.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - disputeId
+                - fileName
+                - contentType
+                - fileSize
+              additionalProperties: false
+              properties:
+                disputeId:
+                  type: string
+                  description: Identificador da disputa.
+                  example: dsp_abc123xyz
+                fileName:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: >-
+                    Nome do arquivo, com extensão `.jpg`, `.jpeg`, `.png` ou `.pdf`. Caracteres fora de letras sem
+                    acento, números, `.`, `_` e `-` viram `_`.
+                  example: comprovante-entrega.pdf
+                contentType:
+                  type: string
+                  description: Tipo do arquivo. Precisa combinar com a extensão do `fileName`.
+                  enum:
+                    - image/jpeg
+                    - image/png
+                    - application/pdf
+                  example: application/pdf
+                fileSize:
+                  type: integer
+                  minimum: 1
+                  maximum: 10485760
+                  description: Tamanho exato do arquivo em bytes, até 10 MB.
+                  example: 48213
+      responses:
+        '200':
+          description: Envio reservado. Suba o arquivo em `uploadUrl`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RequestedDisputeEvidence'
+                  success:
+                    $ref: '#/components/schemas/Success'
+                  error:
+                    type: string
+                    nullable: true
+                    example: null
+        '400':
+          $ref: '#/components/responses/DisputeError'
+        '401':
+          $ref: '#/components/responses/DisputeUnauthorized'
+  /disputes/evidence/confirm:
+    post:
+      summary: Confirmar evidência
+      description: >-
+        Confirma que o arquivo foi enviado para o `uploadUrl`. A evidência entra na fila (`QUEUED`) e é enviada à
+        Woovi em segundo plano.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+              additionalProperties: false
+              properties:
+                id:
+                  type: string
+                  description: Identificador da evidência, devolvido por `POST /disputes/evidence`.
+                  example: devi_abc123xyz
+      responses:
+        '200':
+          description: Evidência confirmada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/DisputeEvidence'
+                  success:
+                    $ref: '#/components/schemas/Success'
+                  error:
+                    type: string
+                    nullable: true
+                    example: null
+        '400':
+          $ref: '#/components/responses/DisputeError'
+        '401':
+          $ref: '#/components/responses/DisputeUnauthorized'
+  /disputes/evidence/list:
+    get:
+      summary: Listar evidências
+      description: Lista as evidências de uma disputa, da mais recente para a mais antiga, com o status de cada envio.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: disputeId
+          in: query
+          description: Identificador da disputa.
+          required: true
+          schema:
+            type: string
+            example: dsp_abc123xyz
+        - $ref: '#/components/parameters/QueryAfter'
+        - $ref: '#/components/parameters/QueryBefore'
+        - $ref: '#/components/parameters/QueryLimit'
+      responses:
+        '200':
+          description: Lista de evidências retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DisputeEvidence'
+                  success:
+                    $ref: '#/components/schemas/Success'
+                  error:
+                    type: string
+                    nullable: true
+                    example: null
+                  pagination:
+                    $ref: '#/components/schemas/PaginationCursor'
+        '400':
+          $ref: '#/components/responses/DisputeError'
+        '401':
+          $ref: '#/components/responses/DisputeUnauthorized'
 components:
   parameters:
     QueryAfter:
@@ -5356,7 +5603,248 @@ components:
         type: string
         format: date
         example: '2026-01-31'
+  responses:
+    DisputeError:
+      description: Requisição recusada. O motivo vem em `error`.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              data:
+                type: string
+                nullable: true
+                example: null
+              error:
+                type: string
+                example: Dispute not found
+    DisputeUnauthorized:
+      description: Chave de API inválida ou sem a permissão da rota.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              data:
+                type: string
+                nullable: true
+                example: null
+              error:
+                type: string
+                example: Insufficient permissions
   schemas:
+    Dispute:
+      type: object
+      description: Uma disputa aberta sobre uma venda (MED no Pix ou chargeback no cartão).
+      properties:
+        id:
+          type: string
+          description: Identificador da disputa.
+          example: dsp_abc123xyz
+        status:
+          type: string
+          nullable: true
+          description: >-
+            `PENDING` enquanto está aberta, `ACCEPTED` quando você ganhou, `REJECTED` quando perdeu. `EXPIRED` é
+            legado: o prazo vem de `expiresAt`.
+          enum:
+            - PENDING
+            - ACCEPTED
+            - REJECTED
+            - EXPIRED
+          example: PENDING
+        amount:
+          type: integer
+          nullable: true
+          description: Valor contestado em centavos.
+          example: 10000
+        reason:
+          type: string
+          description: Código do motivo informado pelo provedor.
+          example: FRAUD
+        reasonLabel:
+          type: string
+          nullable: true
+          description: Motivo em português.
+          example: Fraude
+        paymentMethodKind:
+          type: string
+          nullable: true
+          enum:
+            - PIX
+            - PIX_QRCODE
+            - CARD
+            - BOLETO
+          example: PIX
+        attachments:
+          type: array
+          description: URLs das evidências já enviadas.
+          items:
+            type: string
+            format: uri
+        canSubmitEvidence:
+          type: boolean
+          description: >-
+            `true` quando a disputa aceita evidência por `POST /disputes/evidence`: MED de Pix da Woovi, `PENDING` e
+            dentro do prazo.
+          example: true
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Prazo para enviar evidências.
+          example: '2026-12-15T23:59:59.000Z'
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: '2026-12-08T13:10:00.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: '2026-12-08T13:10:00.000Z'
+    DisputeDetail:
+      allOf:
+        - $ref: '#/components/schemas/Dispute'
+        - type: object
+          properties:
+            transaction:
+              type: object
+              nullable: true
+              description: A venda contestada.
+              properties:
+                id:
+                  type: string
+                  nullable: true
+                  example: tran_abc123xyz
+                amount:
+                  type: integer
+                  nullable: true
+                  description: Valor em centavos.
+                  example: 10000
+                status:
+                  type: string
+                  nullable: true
+                  example: UNDER_DISPUTE
+                method:
+                  type: string
+                  nullable: true
+                  example: PIX
+                createdAt:
+                  type: string
+                  format: date-time
+                  nullable: true
+                  example: '2026-12-01T10:00:00.000Z'
+            chargeId:
+              type: string
+              nullable: true
+              description: Cobrança da venda contestada.
+              example: char_abc123xyz
+            customerId:
+              type: string
+              nullable: true
+              description: Cliente da venda contestada.
+              example: cust_abc123xyz
+    DisputeEvidenceStatus:
+      type: string
+      description: >-
+        `PENDING_UPLOAD`: aguardando o arquivo e a confirmação. `QUEUED`: na fila para a Woovi. `SENDING`: sendo
+        enviada. `SENT`: a Woovi recebeu. `FAILED`: não foi enviada, o motivo está em `error`.
+      enum:
+        - PENDING_UPLOAD
+        - QUEUED
+        - SENDING
+        - SENT
+        - FAILED
+      example: QUEUED
+    DisputeEvidence:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Identificador da evidência.
+          example: devi_abc123xyz
+        disputeId:
+          type: string
+          example: dsp_abc123xyz
+        status:
+          $ref: '#/components/schemas/DisputeEvidenceStatus'
+        fileName:
+          type: string
+          description: Nome do arquivo, já com os caracteres trocados.
+          example: comprovante-entrega.pdf
+        contentType:
+          type: string
+          example: application/pdf
+        fileSize:
+          type: integer
+          description: Tamanho em bytes.
+          example: 48213
+        error:
+          type: string
+          nullable: true
+          description: Motivo quando `status` é `FAILED`.
+          example: null
+        sentAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Quando a Woovi recebeu a evidência.
+          example: null
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-08T13:10:00.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-08T13:11:00.000Z'
+    RequestedDisputeEvidence:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Identificador da evidência. Use no `POST /disputes/evidence/confirm`.
+          example: devi_abc123xyz
+        disputeId:
+          type: string
+          example: dsp_abc123xyz
+        status:
+          type: string
+          enum:
+            - PENDING_UPLOAD
+          example: PENDING_UPLOAD
+        fileName:
+          type: string
+          example: comprovante-entrega.pdf
+        contentType:
+          type: string
+          example: application/pdf
+        fileSize:
+          type: integer
+          example: 48213
+        uploadUrl:
+          type: string
+          format: uri
+          description: >-
+            Link para subir o arquivo com `PUT`, com o mesmo `Content-Type` e exatamente `fileSize` bytes. Qualquer
+            diferença faz o upload ser recusado.
+          example: 'https://files.abacatepay.com/dispute_dsp_abc123xyz_devi_abc123xyz_comprovante-entrega.pdf?X-Amz-Signature=...'
+        expiresIn:
+          type: integer
+          description: Segundos até o `uploadUrl` expirar.
+          example: 300
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-08T13:10:00.000Z'
     Success:
       type: boolean
       description: Se a requisição obteve sucesso ou não.
