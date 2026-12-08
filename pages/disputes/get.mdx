@@ -1,0 +1,12 @@
+---
+title: Buscar disputa
+openapi: 'GET /disputes/get'
+---
+
+Retorna uma disputa pelo `id`, com a venda contestada em `transaction`, a cobrança em `chargeId` e o cliente em `customerId`.
+
+<Card horizontal>
+  Requer a permissão `DISPUTE:READ`.
+</Card>
+
+Se a disputa não existe na sua conta, a API responde `400` com `Dispute not found`.

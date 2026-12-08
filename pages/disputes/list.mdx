@@ -1,0 +1,14 @@
+---
+title: Listar disputas
+openapi: 'GET /disputes/list'
+---
+
+Lista as disputas da sua conta, da mais recente para a mais antiga. Uma disputa é aberta quando o pagador contesta uma venda: MED no Pix ou chargeback no cartão.
+
+<Card horizontal>
+  Requer a permissão `DISPUTE:READ`.
+</Card>
+
+Use `canSubmitEvidence` para saber se a disputa aceita evidência pela API. Ele é `true` só para MED de Pix da Woovi com status `PENDING` e antes de `expiresAt`. Para enviar, veja [Enviar evidência](/pages/disputes/evidence-create).
+
+Um `status` ou `paymentMethodKind` fora da lista responde `400` com os valores aceitos.

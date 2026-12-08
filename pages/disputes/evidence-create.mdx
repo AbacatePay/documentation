@@ -1,0 +1,75 @@
+---
+title: Enviar evidência
+openapi: 'POST /disputes/evidence'
+---
+
+Envia um arquivo de evidência (comprovante de entrega, conversa com o cliente, nota fiscal) para defender uma MED de Pix. A AbacatePay repassa o arquivo para a Woovi.
+
+<Card horizontal>
+  Requer a permissão `DISPUTE:RESPOND`.
+</Card>
+
+## Como funciona
+
+O envio tem três passos. O arquivo vai direto para o nosso armazenamento, sem passar pela API.
+
+<Steps>
+  <Step title="Reserve o envio">
+    Chame `POST /v2/disputes/evidence` com o `disputeId`, o `fileName`, o `contentType` e o `fileSize` exato em bytes. A resposta traz o `id` da evidência e um `uploadUrl`.
+  </Step>
+  <Step title="Suba o arquivo">
+    Faça um `PUT` no `uploadUrl` com o arquivo no corpo, o mesmo `Content-Type` e exatamente `fileSize` bytes. O link vale por `expiresIn` segundos (5 minutos).
+  </Step>
+  <Step title="Confirme">
+    Chame [`POST /v2/disputes/evidence/confirm`](/pages/disputes/evidence-confirm) com o `id`. A evidência entra na fila e é enviada à Woovi em segundo plano.
+  </Step>
+</Steps>
+
+```bash
+# 1. Reservar
+curl -X POST https://api.abacatepay.com/v2/disputes/evidence \
+  -H "Authorization: Bearer $ABACATEPAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"disputeId":"dsp_abc123xyz","fileName":"comprovante.pdf","contentType":"application/pdf","fileSize":48213}'
+
+# 2. Subir o arquivo no uploadUrl devolvido
+curl -X PUT "$UPLOAD_URL" \
+  -H "Content-Type: application/pdf" \
+  --data-binary @comprovante.pdf
+
+# 3. Confirmar
+curl -X POST https://api.abacatepay.com/v2/disputes/evidence/confirm \
+  -H "Authorization: Bearer $ABACATEPAY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"id":"devi_abc123xyz"}'
+```
+
+<Warning>
+  O upload é recusado se o `Content-Type` ou o tamanho do arquivo forem diferentes do que você informou no passo 1. Use `--data-binary` (ou o corpo bruto do arquivo), nunca `multipart/form-data`.
+</Warning>
+
+## Regras
+
+- Só **MED de Pix da Woovi** aceita evidência pela API, com a disputa `PENDING` e antes de `expiresAt`. O campo `canSubmitEvidence` de [Listar disputas](/pages/disputes/list) já faz essa conta.
+- Arquivos **JPG, PNG ou PDF**, de 1 byte a **10 MB**. A extensão do `fileName` precisa combinar com o `contentType`.
+- Até **20 envios por disputa**. Cada chamada deste endpoint conta, mesmo que o arquivo não seja confirmado depois.
+
+## Erros
+
+Todos respondem `400`, com o motivo em `error`.
+
+| `error` | Causa |
+| ------- | ----- |
+| `Dispute not found` | A disputa não existe na sua conta. |
+| `Only Woovi pix MED disputes accept evidence through the API` | A disputa não é uma MED de Pix da Woovi. |
+| `Can only add evidence to pending disputes` | A disputa não está mais `PENDING`. |
+| `Evidence deadline has passed` | O prazo `expiresAt` já passou. |
+| `Dispute has no valid evidence deadline` | A disputa não tem prazo. Fale com o suporte. |
+| `Only JPG, PNG or PDF files are allowed` | O `contentType` ou a extensão do `fileName` não são aceitos, ou não combinam. |
+| `fileSize must be between 1 and 10485760 bytes` | O arquivo está vazio ou passa de 10 MB. |
+| `fileName must have between 1 and 255 characters` | O `fileName` está vazio ou longo demais. |
+| `A dispute accepts at most 20 evidence files` | A disputa já recebeu 20 envios. |
+
+## Modo de teste
+
+Com uma chave de teste, nada é enviado à Woovi: depois da confirmação, a evidência vai direto para `SENT`.
