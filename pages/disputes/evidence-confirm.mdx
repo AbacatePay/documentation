@@ -14,11 +14,15 @@ Acompanhe o envio em [Listar evidências](/pages/disputes/evidence-list):
 - `SENT`: a Woovi recebeu a evidência. O arquivo também aparece em `attachments` da disputa.
 - `FAILED`: a evidência não foi enviada, e o motivo está em `error`. Por exemplo, a disputa foi encerrada ou o prazo passou antes do envio.
 
+Se o arquivo enviado não tem exatamente o `fileSize` informado, a confirmação já responde `FAILED` com `Uploaded file size does not match fileSize`, e nada vai para a Woovi. Comece outro envio com o tamanho certo.
+
 Se a Woovi estiver fora do ar, tentamos de novo sozinhos, com intervalos crescentes, até 8 vezes. Você não precisa reenviar.
 
 A confirmação pode ser repetida: se a evidência já saiu de `PENDING_UPLOAD`, a API só devolve o status atual.
 
 ## Erros
+
+Um corpo sem `id` responde `422`. As recusas abaixo respondem `400`.
 
 | `error` | Causa |
 | ------- | ----- |

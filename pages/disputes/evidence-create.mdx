@@ -56,7 +56,9 @@ curl -X POST https://api.abacatepay.com/v2/disputes/evidence/confirm \
 
 ## Erros
 
-Todos respondem `400`, com o motivo em `error`.
+Um corpo fora do formato responde `422`, com a primeira falha em `error`: `contentType` fora de JPG, PNG ou PDF, `fileSize` zero ou acima de 10 MB (10485760 bytes), `fileName` vazio ou com mais de 255 caracteres, ou um campo faltando.
+
+As recusas abaixo respondem `400`, com o motivo em `error`.
 
 | `error` | Causa |
 | ------- | ----- |
@@ -65,9 +67,7 @@ Todos respondem `400`, com o motivo em `error`.
 | `Can only add evidence to pending disputes` | A disputa não está mais `PENDING`. |
 | `Evidence deadline has passed` | O prazo `expiresAt` já passou. |
 | `Dispute has no valid evidence deadline` | A disputa não tem prazo. Fale com o suporte. |
-| `Only JPG, PNG or PDF files are allowed` | O `contentType` ou a extensão do `fileName` não são aceitos, ou não combinam. |
-| `fileSize must be between 1 and 10485760 bytes` | O arquivo está vazio ou passa de 10 MB. |
-| `fileName must have between 1 and 255 characters` | O `fileName` está vazio ou longo demais. |
+| `Only JPG, PNG or PDF files are allowed` | A extensão do `fileName` não é aceita ou não combina com o `contentType`. |
 | `A dispute accepts at most 20 evidence files` | A disputa já recebeu 20 envios. |
 
 ## Modo de teste
