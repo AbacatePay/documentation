@@ -97,7 +97,7 @@ stateDiagram-v2
 | `PAID` | A adquirente liquidou a venda | Nada. Acontece sozinho depois da aprovação, sem novo webhook |
 | `FAILED` | Recusado | Peça outro cartão |
 | `REFUNDED` | Reembolsado | Nada |
-| `UNDER_DISPUTE` | O titular contestou a compra no banco (chargeback) | Acompanhe em **Financeiro → Disputas** |
+| `UNDER_DISPUTE` | O titular contestou a compra no banco (chargeback) | Acompanhe em **Vendas → Disputas** |
 
 No checkout e no link de pagamento, a cobrança (`bill_...`) passa a `PAID` quando o cartão é aprovado. Os status da cobrança estão em [Checkout](/pages/cobrar/checkout).
 
@@ -105,7 +105,7 @@ Para devolver o dinheiro ao cliente, veja [Reembolsos](/pages/vender/reembolsos)
 
 ## Prazo de recebimento e nome na fatura
 
-Depois da ativação, a página **Financeiro → Cartão** mostra como o seu cliente vê você na fatura e quando você recebe.
+Depois da ativação, a página **Vendas → Recebimento no cartão** mostra como o seu cliente vê você na fatura e quando você recebe.
 
 ### Prazo de recebimento
 
@@ -134,12 +134,12 @@ Clique em **Salvar nome**. O nome novo vale para as próximas vendas; o que já 
 
 ## Pelo dashboard
 
-1. Vá em **Sua Loja → Cobranças** e clique em **Criar cobrança**. Para um link de pagamento, vá em **Sua Loja → Links de pagamento** e clique em **Criar link de pagamento**.
+1. Vá em **Vendas → Cobranças** e clique em **Criar cobrança**. Para um link de pagamento, vá em **Vendas → Links de pagamento** e clique em **Criar link de pagamento**.
 2. Em **Métodos de pagamento**, selecione **Cartão**.
 3. Se quiser, escolha o máximo em **Parcelas no cartão** e ligue **Repassar a taxa do cartão ao cliente**.
 4. Salve e mande o link para o cliente.
 
-No checkout, o cliente escolhe **Crédito**, digita o cartão, escolhe as parcelas e clica em **Concluir pagamento**. Acompanhe as vendas em **Sua Loja → Cobranças**, ou dentro do link, em **Sua Loja → Links de pagamento**.
+No checkout, o cliente escolhe **Crédito**, digita o cartão, escolhe as parcelas e clica em **Concluir pagamento**. Acompanhe as vendas em **Vendas → Cobranças**, ou dentro do link, em **Vendas → Links de pagamento**.
 
 ## Pela API
 
@@ -198,7 +198,7 @@ O checkout transparente usa duas chaves:
 
 Não há risco em expor a chave pública: quem copiar a sua `pk_` consegue no máximo gerar tokens, e um token só vira cobrança quando o seu backend chama a API com a sua chave de API.
 
-Para copiar a chave pública, abra **Integração → Checkout próprio** e, em **Sua chave pública**, clique no olho para revelar ou no ícone de copiar. A página mostra a chave do ambiente em que o dashboard está, com o rótulo **Teste (DEV)** ou **Produção**.
+Para copiar a chave pública, abra **Integração → Checkout próprio** e clique em **Copiar chave**. A página mostra a chave do ambiente em que o dashboard está, com o título **Chave pública de teste** ou **Chave pública de produção**.
 
 Cada loja tem uma chave pública de teste e uma de produção, e as duas começam com `pk_`: pelo formato não dá para saber o ambiente. Use sempre a chave pública e a chave de API do mesmo ambiente. Um token gerado com a chave pública de teste não pode ser cobrado com a chave de API de produção, e vice-versa: a cobrança falha com `Invalid or expired card token`.
 
@@ -348,10 +348,10 @@ Com a chave pública de teste, o abacatepay.js mostra um formulário de teste, j
     O banco ainda não respondeu. Não libere o pedido nem tente cobrar de novo: espere o webhook de pagamento aprovado.
   </Accordion>
   <Accordion title="Quando recebo o dinheiro das vendas no cartão?">
-    No prazo de recebimento que você escolheu (D+1, D+7, D+15 ou D+30). Ele fica em **Financeiro → Cartão**.
+    No prazo de recebimento que você escolheu (D+1, D+7, D+15 ou D+30). Ele fica em **Vendas → Recebimento no cartão**.
   </Accordion>
   <Accordion title="Posso mudar o nome que aparece na fatura do cliente?">
-    Pode, em **Financeiro → Cartão → Nome na fatura**. O nome novo vale para as próximas vendas.
+    Pode, em **Vendas → Recebimento no cartão → Nome na fatura**. O nome novo vale para as próximas vendas.
   </Accordion>
   <Accordion title="Posso reembolsar uma venda no cartão?">
     Pode. As regras, inclusive para a venda já liquidada, estão em [Reembolsos](/pages/vender/reembolsos).
