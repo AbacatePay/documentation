@@ -74,7 +74,7 @@ O cartão do checkout transparente não recebe `utm`.
 
 ### Onde ver as UTMs
 
-- **Dashboard:** em **Sua Loja → Cobranças**, abra o pagamento. Os valores aparecem em **Parâmetros UTM**.
+- **Dashboard:** em **Vendas → Cobranças**, abra o pagamento. Os valores aparecem em **Parâmetros UTM**.
 - **Webhook:** os eventos `checkout.*` e `transparent.*` trazem `payerInformation.utms`, com `source`, `medium`, `campaign`, `term` e `content`. Os campos sem valor vêm `null`. `src` e `sck` não vão no webhook.
 - **UTMify:** com o plugin ativo em **Integração → Plugins**, a AbacatePay manda as UTMs, `src` e `sck` de cada venda para a UTMify. O plugin não funciona no Modo Teste.
 
@@ -138,7 +138,7 @@ Para buscar pelo seu código, passe `externalId` em [`GET /v2/checkouts/get`](/p
 
 ## Pelo dashboard
 
-As UTMs e os metadados aparecem no detalhe de cada pagamento, em **Sua Loja → Cobranças**. Para gravar UTMs numa venda feita pelo dashboard, acrescente os parâmetros à `url` do link de pagamento ou da cobrança antes de mandar ao cliente. `metadata` e `externalId` só podem ser enviados pela API.
+As UTMs e os metadados aparecem no detalhe de cada pagamento, em **Vendas → Cobranças**. Para gravar UTMs numa venda feita pelo dashboard, acrescente os parâmetros à `url` do link de pagamento ou da cobrança antes de mandar ao cliente. `metadata` e `externalId` só podem ser enviados pela API.
 
 ## Testar no Modo Teste
 

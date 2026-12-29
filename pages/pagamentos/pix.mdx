@@ -118,12 +118,12 @@ O **MED** (Mecanismo Especial de Devolução) é o processo do Banco Central par
 
 ## Pelo dashboard
 
-1. Em **Sua Loja → Links de pagamento**, clique em **Criar link de pagamento**. Para uma cobrança avulsa, use **Sua Loja → Cobranças → Criar cobrança**.
+1. Em **Vendas → Links de pagamento**, clique em **Criar link de pagamento**. Para uma cobrança avulsa, use **Vendas → Cobranças → Criar cobrança**.
 2. Em **Métodos de pagamento**, marque **Pix**.
 3. Mande o link ao cliente. Ele escolhe Pix e paga com o QR Code ou com o botão **Copiar código PIX**.
-4. Acompanhe os pagamentos em **Sua Loja → Cobranças**.
+4. Acompanhe os pagamentos em **Vendas → Cobranças**.
 
-O Pix do checkout transparente só é criado pela API. As cobranças dele aparecem na aba **Checkout Transparente** de **Sua Loja → Cobranças**.
+O Pix do checkout transparente só é criado pela API. As cobranças dele aparecem na aba **Checkout Transparente** de **Vendas → Cobranças**.
 
 ## Pela API
 
@@ -234,7 +234,7 @@ O conteúdo de cada evento está em [eventos de checkout](/pages/webhooks/events
   </Accordion>
 
   <Accordion title="Como sei que o cliente pagou?">
-    Pelo webhook `checkout.completed` ou `transparent.completed`, pelo dashboard em **Sua Loja → Cobranças** ou, no checkout transparente, pela rota `/transparents/check`.
+    Pelo webhook `checkout.completed` ou `transparent.completed`, pelo dashboard em **Vendas → Cobranças** ou, no checkout transparente, pela rota `/transparents/check`.
   </Accordion>
 
   <Accordion title="O cliente pode pagar um QR Code expirado?">
