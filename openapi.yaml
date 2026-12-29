@@ -5366,6 +5366,8 @@ paths:
                     $ref: '#/components/schemas/PaginationCursor'
         '400':
           $ref: '#/components/responses/DisputeError'
+        '422':
+          $ref: '#/components/responses/DisputeUnprocessable'
         '401':
           $ref: '#/components/responses/DisputeUnauthorized'
   /disputes/get:
@@ -5400,6 +5402,8 @@ paths:
                     example: null
         '400':
           $ref: '#/components/responses/DisputeError'
+        '422':
+          $ref: '#/components/responses/DisputeUnprocessable'
         '401':
           $ref: '#/components/responses/DisputeUnauthorized'
   /disputes/evidence:
@@ -5467,6 +5471,8 @@ paths:
                     example: null
         '400':
           $ref: '#/components/responses/DisputeError'
+        '422':
+          $ref: '#/components/responses/DisputeUnprocessable'
         '401':
           $ref: '#/components/responses/DisputeUnauthorized'
   /disputes/evidence/confirm:
@@ -5509,6 +5515,8 @@ paths:
                     example: null
         '400':
           $ref: '#/components/responses/DisputeError'
+        '422':
+          $ref: '#/components/responses/DisputeUnprocessable'
         '401':
           $ref: '#/components/responses/DisputeUnauthorized'
   /disputes/evidence/list:
@@ -5550,6 +5558,8 @@ paths:
                     $ref: '#/components/schemas/PaginationCursor'
         '400':
           $ref: '#/components/responses/DisputeError'
+        '422':
+          $ref: '#/components/responses/DisputeUnprocessable'
         '401':
           $ref: '#/components/responses/DisputeUnauthorized'
 components:
@@ -5621,6 +5631,23 @@ components:
               error:
                 type: string
                 example: Dispute not found
+    DisputeUnprocessable:
+      description: Corpo ou query fora do formato. A primeira falha vem em `error`.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              data:
+                type: string
+                nullable: true
+                example: null
+              error:
+                type: string
+                example: Expected string length greater or equal to 1
     DisputeUnauthorized:
       description: Chave de API inválida ou sem a permissão da rota.
       content:
