@@ -84,7 +84,7 @@ Respostas curtas para as dúvidas mais comuns. Cada uma leva à página com os d
   </Accordion>
 
   <Accordion title="Como validar que um webhook veio da AbacatePay?">
-    Confira o `webhookSecret` da URL e a assinatura do corpo no header `X-Webhook-Signature`. Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
+    Valide a assinatura da entrega: o header `webhook-signature` nos webhooks criados a partir de 01/03/2027, ou o `webhookSecret` da URL com o header `X-Webhook-Signature` nos anteriores. Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
   </Accordion>
 </AccordionGroup>
 

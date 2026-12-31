@@ -1,13 +1,159 @@
 ---
 title: 'Segurança dos webhooks: secret e assinatura HMAC'
 sidebarTitle: 'Segurança'
-description: 'Confirme que cada webhook veio da AbacatePay: confira o secret da URL ou do header e valide a assinatura HMAC-SHA256, com exemplos em Node.js, Python e Go.'
+description: 'Confirme que cada webhook veio da AbacatePay: valide a assinatura HMAC-SHA256 do Standard Webhooks ou do formato antigo, com exemplos em Node.js, Python e Go.'
 icon: 'shield-check'
 ---
 
 Verificar um webhook é confirmar, antes de processar, que a requisição veio da AbacatePay e que o corpo chegou intacto. Sem isso, qualquer pessoa que descubra a URL do seu webhook pode enviar eventos falsos, como um pagamento que nunca aconteceu.
 
-## Como funciona a verificação
+## Qual formato vale para o seu webhook
+
+O formato depende de **quando o webhook foi criado**, e não muda depois:
+
+| Webhook criado | Formato | Como reconhecer |
+|---|---|---|
+| Até 01/03/2027 às 09h (Brasília) | [Formato antigo](#formato-antigo) | Header `X-Webhook-Signature` e `?webhookSecret=` na URL |
+| A partir de 01/03/2027 às 09h | [Standard Webhooks](#standard-webhooks) | Headers `webhook-id`, `webhook-timestamp` e `webhook-signature` |
+
+Os webhooks que você já tem continuam no formato antigo. Se você excluir um e criar outro depois dessa data, o novo chega como Standard Webhooks. Para não depender da data, aceite os dois: se o header `webhook-signature` existir, valide como Standard Webhooks; se não, como formato antigo.
+
+## Standard Webhooks
+
+O [Standard Webhooks](https://www.standardwebhooks.com) é um padrão aberto. A assinatura é calculada com o **secret do seu webhook**, então ela sozinha prova que a requisição veio da AbacatePay e que o corpo chegou intacto. O secret não é mais enviado na requisição.
+
+| Header | O que é |
+|---|---|
+| `webhook-id` | Identificador da entrega (`log_...`). É o mesmo em todas as retentativas automáticas. |
+| `webhook-timestamp` | Quando esta tentativa foi enviada, em segundos (Unix). |
+| `webhook-signature` | `v1,` seguido da assinatura em base64. Pode trazer mais de uma, separadas por espaço. |
+
+O corpo também muda: o nome do evento vem em `type`, e não em `event`; há um `timestamp` com a hora do evento; e o `id` sai do corpo, porque está no header `webhook-id`. Os campos `apiVersion`, `devMode` e `data` são iguais.
+
+```json
+{
+  "type": "checkout.completed",
+  "timestamp": "2027-03-01T12:00:00.000Z",
+  "apiVersion": 2,
+  "devMode": false,
+  "data": { }
+}
+```
+
+### Como validar
+
+1. Junte `webhook-id`, `webhook-timestamp` e o corpo bruto, separados por ponto: `{id}.{timestamp}.{corpo}`.
+2. Calcule o **HMAC-SHA256** desse texto. Se o secret começa com `whsec_`, a chave é o que vem depois, decodificado de base64. Se não, a chave é o próprio texto do secret.
+3. Compare, em tempo constante, com cada assinatura `v1,` do header.
+4. Recuse entregas com `webhook-timestamp` a mais de 5 minutos do horário atual. Isso impede que alguém reenvie uma entrega antiga.
+
+<CodeGroup>
+```ts Node.js
+import crypto from "node:crypto";
+
+const TOLERANCE_IN_SECONDS = 300;
+
+export function verifyStandardWebhook(
+  rawBody: string,
+  headers: { id: string; timestamp: string; signature: string },
+  secret: string,
+): boolean {
+  const age = Math.abs(Date.now() / 1000 - Number(headers.timestamp));
+  if (!(age <= TOLERANCE_IN_SECONDS)) return false;
+
+  const key = secret.startsWith("whsec_")
+    ? Buffer.from(secret.slice("whsec_".length), "base64")
+    : Buffer.from(secret, "utf8");
+
+  const expected = crypto
+    .createHmac("sha256", key)
+    .update(`${headers.id}.${headers.timestamp}.${rawBody}`)
+    .digest();
+
+  return headers.signature.split(" ").some((entry) => {
+    const [version, value] = entry.split(",");
+    if (version !== "v1" || !value) return false;
+    const received = Buffer.from(value, "base64");
+    return received.length === expected.length && crypto.timingSafeEqual(received, expected);
+  });
+}
+```
+
+```python Python
+import base64
+import hashlib
+import hmac
+import time
+
+TOLERANCE_IN_SECONDS = 300
+
+def verify_standard_webhook(raw_body: bytes, webhook_id: str, timestamp: str, signature: str, secret: str) -> bool:
+    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > TOLERANCE_IN_SECONDS:
+        return False
+
+    if secret.startswith("whsec_"):
+        key = base64.b64decode(secret[len("whsec_"):])
+    else:
+        key = secret.encode("utf-8")
+
+    signed = f"{webhook_id}.{timestamp}.".encode("utf-8") + raw_body
+    expected = "v1," + base64.b64encode(hmac.new(key, signed, hashlib.sha256).digest()).decode("utf-8")
+    return any(hmac.compare_digest(expected, entry) for entry in signature.split(" "))
+```
+
+```go Go
+package webhook
+
+import (
+    "crypto/hmac"
+    "crypto/sha256"
+    "encoding/base64"
+    "strconv"
+    "strings"
+    "time"
+)
+
+const tolerance = 5 * time.Minute
+
+func VerifyStandardWebhook(rawBody []byte, id, timestamp, signature, secret string) bool {
+    seconds, err := strconv.ParseInt(timestamp, 10, 64)
+    if err != nil || time.Since(time.Unix(seconds, 0)).Abs() > tolerance {
+        return false
+    }
+
+    key := []byte(secret)
+    if encoded, ok := strings.CutPrefix(secret, "whsec_"); ok {
+        if key, err = base64.StdEncoding.DecodeString(encoded); err != nil {
+            return false
+        }
+    }
+
+    mac := hmac.New(sha256.New, key)
+    mac.Write([]byte(id + "." + timestamp + "."))
+    mac.Write(rawBody)
+    expected := []byte("v1," + base64.StdEncoding.EncodeToString(mac.Sum(nil)))
+
+    for _, entry := range strings.Split(signature, " ") {
+        if hmac.Equal(expected, []byte(entry)) {
+            return true
+        }
+    }
+    return false
+}
+```
+</CodeGroup>
+
+### Como gerar o secret
+
+Use `whsec_` seguido de 32 bytes aleatórios em base64:
+
+```bash
+echo "whsec_$(openssl rand -base64 32)"
+```
+
+As [bibliotecas do Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks/tree/main/libraries) esperam esse formato. Um secret em texto comum também funciona com os exemplos acima, mas essas bibliotecas costumam tratá-lo como base64, e a assinatura não bate.
+
+## Formato antigo
 
 Cada entrega traz duas provas. Confira as duas.
 
@@ -28,7 +174,7 @@ flowchart LR
 
 Uma resposta `401` não gera nova tentativa. As regras de entrega estão em [Webhooks](/pages/notificacoes/webhooks#entrega-e-retentativas).
 
-## Como conferir o secret
+### Como conferir o secret
 
 O secret é o valor de 32 caracteres ou mais que você definiu ao [criar o webhook](/pages/notificacoes/webhooks#como-criar-um-webhook-pelo-dashboard). Ele chega em cada entrega em dois lugares, com o mesmo valor:
 
@@ -91,7 +237,7 @@ func SecretIsValid(r *http.Request) bool {
 ```
 </CodeGroup>
 
-## Como validar a assinatura HMAC
+### Como validar a assinatura HMAC
 
 O header `X-Webhook-Signature` traz a assinatura do corpo, em base64:
 
@@ -164,12 +310,13 @@ func VerifySignature(rawBody []byte, signatureFromHeader string) bool {
 
 - A URL do webhook usa **HTTPS**. Uma URL `http://` é recusada em qualquer ambiente.
 - O secret é **aleatório**, tem 32 caracteres ou mais e fica numa variável de ambiente, nunca no código.
-- O seu endpoint confere o **secret** (header ou URL) em tempo constante.
-- O seu endpoint valida a **assinatura HMAC** sobre o corpo bruto.
+- O seu endpoint valida a **assinatura HMAC** sobre o corpo bruto, em tempo constante.
+- No Standard Webhooks, o endpoint recusa entregas com **mais de 5 minutos**.
+- No formato antigo, o endpoint também confere o **secret** (header ou URL) em tempo constante.
 - Quando algo não confere, o endpoint responde `401` e não processa nada.
 - O endpoint descarta **eventos repetidos**. Veja [como evitar processar duas vezes](/pages/notificacoes/webhooks#como-evitar-processar-o-mesmo-evento-duas-vezes).
 - O endpoint não valida o payload inteiro com um schema rígido (como Zod), porque campos novos podem ser adicionados.
-- Se o secret vazar, crie um webhook novo com outro secret e exclua o antigo.
+- Se o secret vazar, crie um webhook novo com outro secret e exclua o antigo. O novo segue o formato da [data em que foi criado](#qual-formato-vale-para-o-seu-webhook).
 
 ## Perguntas frequentes
 
@@ -179,10 +326,10 @@ func VerifySignature(rawBody []byte, signatureFromHeader string) bool {
   </Accordion>
 
   <Accordion title="Preciso validar o secret e a assinatura?">
-    Sim. O secret prova que a requisição veio da AbacatePay, e a assinatura prova que o corpo não foi alterado. Uma não substitui a outra.
+    No formato antigo, sim: o secret prova que a requisição veio da AbacatePay, e a assinatura prova que o corpo não foi alterado. No Standard Webhooks, basta a assinatura, porque ela é calculada com o seu secret.
   </Accordion>
 
   <Accordion title="Posso usar o secret para calcular a assinatura?">
-    Não. A assinatura `X-Webhook-Signature` usa a chave pública da AbacatePay mostrada nos exemplos. O secret só é comparado com o valor que você guardou.
+    No Standard Webhooks, sim: o `webhook-signature` é calculado com ele. No formato antigo, não: o `X-Webhook-Signature` usa a chave pública da AbacatePay mostrada nos exemplos, e o secret só é comparado com o valor que você guardou.
   </Accordion>
 </AccordionGroup>

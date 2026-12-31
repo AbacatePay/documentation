@@ -24,7 +24,7 @@ Cadastra uma URL para receber os eventos escolhidos. O webhook criado pela API �
 }
 ```
 
-O `secret` é um valor que você cria, com 32 caracteres ou mais. A AbacatePay o envia em cada entrega para você conferir a origem, e ele não é usado para assinar o corpo. Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
+O `secret` é um valor que você cria, com 32 caracteres ou mais. Nos webhooks criados a partir de 01/03/2027 às 09h (Brasília), ele assina cada entrega; prefira o formato `whsec_` seguido de 32 bytes em base64. Nos anteriores, a AbacatePay o envia em cada entrega para você conferir a origem. Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
 
 ## Erros
 
