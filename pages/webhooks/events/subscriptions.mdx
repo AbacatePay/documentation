@@ -5,6 +5,8 @@ description: 'Payloads de subscription.completed, trial_started, renewed, paymen
 icon: 'repeat'
 ---
 
+import FormatoWebhook from '/snippets/formato-webhook.mdx'
+
 Os eventos `subscription.*` acompanham a vida de uma [assinatura](/pages/cobrar/assinaturas): contratação, período de teste, renovações, falhas de cobrança, troca de plano e cancelamento. A entrega, as retentativas e a verificação estão em [Webhooks](/pages/notificacoes/webhooks).
 
 | Evento | Quando dispara |
@@ -44,6 +46,8 @@ flowchart LR
 
 Alguns eventos trazem campos a mais, descritos em cada aba.
 
+<FormatoWebhook />
+
 <Tabs>
   <Tab title="subscription.completed">
     Disparado quando uma assinatura sem período de teste é contratada e a primeira cobrança é paga.
@@ -52,8 +56,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
       <Tab title="Cartão">
         ```json
         {
-          "id": "log_taQArRTApemxwcbw5EJeF3hS",
-          "event": "subscription.completed",
+          "type": "subscription.completed",
+          "timestamp": "2026-10-01T12:00:04.512Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -122,8 +126,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
       <Tab title="Pix">
         ```json
         {
-          "id": "log_Ws2eD4rF6tG8yH0uJ2iK4oL6",
-          "event": "subscription.completed",
+          "type": "subscription.completed",
+          "timestamp": "2026-10-01T12:05:10.210Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -197,8 +201,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
 
     ```json
     {
-      "id": "log_trQ1wE3rT5yU7iO9pA1sD3fG",
-      "event": "subscription.trial_started",
+      "type": "subscription.trial_started",
+      "timestamp": "2026-11-04T18:38:28.573Z",
       "apiVersion": 2,
       "devMode": false,
       "data": {
@@ -270,8 +274,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
       <Tab title="Cartão">
         ```json
         {
-          "id": "log_Gt5hY7jU9kI1lO3pA5sD7fG9",
-          "event": "subscription.renewed",
+          "type": "subscription.renewed",
+          "timestamp": "2026-11-01T12:00:06.330Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -340,8 +344,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
       <Tab title="Pix">
         ```json
         {
-          "id": "log_Aq2sW4eD6rF8tG0yH2uJ4iK6",
-          "event": "subscription.renewed",
+          "type": "subscription.renewed",
+          "timestamp": "2026-11-01T09:00:12.441Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -420,8 +424,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
 
     ```json
     {
-      "id": "log_Fr3tG5yH7uJ9iK1oL3pZ5xC7",
-      "event": "subscription.payment_failed",
+      "type": "subscription.payment_failed",
+      "timestamp": "2026-11-01T12:00:05.118Z",
       "apiVersion": 2,
       "devMode": false,
       "data": {
@@ -508,8 +512,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
 
         ```json
         {
-          "id": "log_Pc2xZ4vB6nM8qW0eR2tY4uI6",
-          "event": "subscription.plan_changed",
+          "type": "subscription.plan_changed",
+          "timestamp": "2026-11-01T12:00:06.330Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -588,8 +592,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
 
         ```json
         {
-          "id": "log_Lm3nB5vC7xZ9aS1dF3gH5jK7",
-          "event": "subscription.plan_changed",
+          "type": "subscription.plan_changed",
+          "timestamp": "2026-12-01T12:00:03.002Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -676,8 +680,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
       <Tab title="Cancelada por você">
         ```json
         {
-          "id": "log_Nh6gT4fR2eW0qA8sZ6xC4vB2",
-          "event": "subscription.cancelled",
+          "type": "subscription.cancelled",
+          "timestamp": "2026-11-15T10:20:00.000Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -746,8 +750,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
       <Tab title="Cancelada pelo cliente no portal">
         ```json
         {
-          "id": "log_Vf5cD3xS1zA9qW7eR5tY3uI1",
-          "event": "subscription.cancelled",
+          "type": "subscription.cancelled",
+          "timestamp": "2026-11-12T16:45:21.000Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -819,8 +823,8 @@ Alguns eventos trazem campos a mais, descritos em cada aba.
 
         ```json
         {
-          "id": "log_Cx7vB9nM1qW3eR5tY7uI9oP1",
-          "event": "subscription.cancelled",
+          "type": "subscription.cancelled",
+          "timestamp": "2026-11-03T12:00:07.415Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {

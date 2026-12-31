@@ -5,6 +5,8 @@ description: 'Payloads de transfer.completed e transfer.failed: saiba pelo webho
 icon: 'arrow-right-arrow-left'
 ---
 
+import FormatoWebhook from '/snippets/formato-webhook.mdx'
+
 Os eventos `transfer.*` avisam o resultado de um [envio de Pix](/pages/dinheiro/enviar-pix) do seu saldo para outra pessoa ou empresa, feito pela API ou pelo dashboard em **Financeiro → Enviar Pix**. O saque para a conta bancária da loja usa os eventos de [saque](/pages/webhooks/events/payouts). A entrega, as retentativas e a verificação estão em [Webhooks](/pages/notificacoes/webhooks).
 
 | Evento | Quando dispara |
@@ -14,12 +16,14 @@ Os eventos `transfer.*` avisam o resultado de um [envio de Pix](/pages/dinheiro/
 
 Envios de Pix não existem no [Modo Teste](/pages/comecar/modo-teste), então esses eventos só chegam em produção.
 
+<FormatoWebhook />
+
 <Tabs>
   <Tab title="transfer.completed">
     ```json
     {
-      "id": "log_Er5tY7uI9oP1aS3dF5gH7jK9",
-      "event": "transfer.completed",
+      "type": "transfer.completed",
+      "timestamp": "2026-11-10T15:10:04.771Z",
       "apiVersion": 2,
       "devMode": false,
       "data": {
@@ -43,8 +47,8 @@ Envios de Pix não existem no [Modo Teste](/pages/comecar/modo-teste), então es
   <Tab title="transfer.failed">
     ```json
     {
-      "id": "log_Wq1aZ3sX5dC7fV9gB1hN3jM5",
-      "event": "transfer.failed",
+      "type": "transfer.failed",
+      "timestamp": "2026-11-10T15:12:30.118Z",
       "apiVersion": 2,
       "devMode": false,
       "data": {

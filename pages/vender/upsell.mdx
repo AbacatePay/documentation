@@ -126,7 +126,7 @@ Quando o upsell é pago, chega outro `checkout.completed` com o **mesmo `checkou
 
 | Campo | Evento da compra | Evento do upsell |
 |---|---|---|
-| `id` do evento | `log_...` | Outro `log_...` |
+| `webhook-id` (header) | `log_...` | Outro `log_...` |
 | `checkout.id` | `bill_abc123xyz` | `bill_abc123xyz`, o mesmo |
 | `checkout.isUpSell` | `false` | `true` |
 | `checkout.amount` | Valor da compra | Preço do produto de upsell |
@@ -156,7 +156,7 @@ app.post('/webhooks/abacatepay', async (req, res) => {
 ```
 
 <Warning>
-  Se você trata duplicidade pelo `checkout.id`, o upsell é descartado como repetição e o cliente paga sem receber. Use o `id` do evento, que só se repete nas retentativas da mesma entrega.
+  Se você trata duplicidade pelo `checkout.id`, o upsell é descartado como repetição e o cliente paga sem receber. Use o `webhook-id` da entrega, que só se repete nas retentativas da mesma entrega.
 </Warning>
 
 ## Notificações
