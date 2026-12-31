@@ -31,16 +31,19 @@ sequenceDiagram
     participant S as Seu sistema
     C->>A: Paga a cobrança
     A->>S: POST na URL do webhook
-    S->>S: Confere o secret e a assinatura
+    S->>S: Confere a assinatura
     S-->>A: 2xx em até 30 s
     Note over A,S: Em falha temporária, a AbacatePay tenta de novo
 ```
 
-Cada entrega é um `POST` com corpo JSON (`Content-Type: application/json`) e `User-Agent` começando com `AbacatePay/`. Ela traz o secret que você cadastrou, na URL (`?webhookSecret=`) e no header `X-Webhook-Secret`, e a assinatura do corpo no header `X-Webhook-Signature`. Como conferir os dois está em [Segurança dos webhooks](/pages/notificacoes/seguranca).
+Cada entrega é um `POST` com corpo JSON (`Content-Type: application/json`) e `User-Agent` começando com `AbacatePay/`. A forma de conferir a origem depende de quando o webhook foi criado:
+
+- **A partir de 01/03/2027 às 09h (Brasília):** [Standard Webhooks](/pages/notificacoes/seguranca#standard-webhooks), com os headers `webhook-id`, `webhook-timestamp` e `webhook-signature`.
+- **Antes disso:** [formato antigo](/pages/notificacoes/seguranca#formato-antigo), com o secret na URL (`?webhookSecret=`) e no header `X-Webhook-Secret`, e a assinatura no header `X-Webhook-Signature`.
 
 ### Formato do evento
 
-Todo evento chega no mesmo envelope:
+Nos webhooks criados até 01/03/2027 às 09h, todo evento chega neste envelope:
 
 ```json
 {
@@ -59,6 +62,20 @@ Todo evento chega no mesmo envelope:
 | `apiVersion` | Sempre `2`. |
 | `devMode` | `true` nos eventos do [Modo Teste](/pages/comecar/modo-teste). |
 | `data` | Os dados do evento. O conteúdo muda por evento e está em cada página da [lista de eventos](#eventos-de-webhook). |
+
+Nos webhooks criados depois, o nome do evento vem em `type`, o `id` sai do corpo e vai para o header `webhook-id`, e há um `timestamp` com a hora do evento. O resto é igual:
+
+```json
+{
+  "type": "checkout.completed",
+  "timestamp": "2027-03-01T12:00:00.000Z",
+  "apiVersion": 2,
+  "devMode": false,
+  "data": { }
+}
+```
+
+Os exemplos das páginas de cada evento usam o primeiro envelope.
 
 ### Cliente, CPF e cartão
 
@@ -106,7 +123,13 @@ O webhook é criado no ambiente em que o dashboard está: com o Modo Teste ligad
 
 ### O que é o secret
 
-O secret é um valor que você cria e guarda no seu servidor. A AbacatePay o envia em cada entrega, e o seu sistema confere se ele bate antes de processar o evento. A assinatura do corpo usa outra chave, a da AbacatePay. Gere um valor aleatório, por exemplo com `openssl rand -hex 32` (64 caracteres).
+O secret é um valor que você cria e guarda no seu servidor. Nos webhooks criados a partir de 01/03/2027 às 09h, ele é a chave que assina cada entrega. Nos anteriores, a AbacatePay o envia em cada entrega para você comparar, e a assinatura usa outra chave, a da AbacatePay.
+
+Gere um valor aleatório no formato `whsec_`, que funciona nos dois casos:
+
+```bash
+echo "whsec_$(openssl rand -base64 32)"
+```
 
 Um webhook não pode ser editado. Para mudar a URL, os eventos ou o secret, crie outro e exclua o antigo.
 
@@ -177,7 +200,7 @@ São até 7 tentativas em cerca de 18 horas. Quando uma recebe `2xx`, as seguint
 
 O mesmo evento pode chegar mais de uma vez: numa retentativa, quando a sua resposta se perde no caminho ou num reenvio manual. Por isso:
 
-1. **Guarde o `id` de cada evento processado.** As retentativas automáticas repetem o mesmo `id`. Se ele já foi processado, responda `2xx` sem processar de novo.
+1. **Guarde o `id` de cada evento processado** (o header `webhook-id`, no Standard Webhooks). As retentativas automáticas repetem o mesmo `id`. Se ele já foi processado, responda `2xx` sem processar de novo.
 2. **Deixe a ação idempotente também pela entidade.** O reenvio manual pelo dashboard chega com um `id` novo. Antes de liberar um pedido, confira se ele já não foi liberado, pelo `id` da cobrança ou da assinatura.
 
 ```ts
@@ -233,7 +256,7 @@ Os logs e o reenvio existem só no dashboard. A API não tem rotas para eles.
   </Accordion>
 
   <Accordion title="O secret assina o corpo do evento?">
-    Não. O secret serve para você conferir que a requisição veio da AbacatePay, e a assinatura `X-Webhook-Signature` usa a chave da AbacatePay. Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
+    Nos webhooks criados a partir de 01/03/2027 às 09h, sim. Nos anteriores, não: o secret serve para você conferir a origem, e a assinatura `X-Webhook-Signature` usa a chave da AbacatePay. Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
   </Accordion>
 </AccordionGroup>
 

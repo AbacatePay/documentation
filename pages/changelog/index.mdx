@@ -11,6 +11,16 @@ Feedbacks também são bem-vindos no nosso Discord (#dev).
 
 ## Atualizações Recentes
 
+<Update label="31 de Dez, 2026">
+## Webhooks: Standard Webhooks a partir de 01/03/2027
+
+- **Novo formato.** Webhooks criados a partir de 01/03/2027 às 09h (Brasília) seguem o [Standard Webhooks](https://www.standardwebhooks.com): headers `webhook-id`, `webhook-timestamp` e `webhook-signature`, assinados com o secret do seu webhook. O nome do evento passa de `event` para `type`, e o `id` vai para o header.
+- **Quem já tem webhook não precisa fazer nada.** Os webhooks criados antes dessa data continuam no formato antigo.
+- **O que preparar.** Se você cria webhooks pela API ou pretende recriar algum, faça o seu endpoint aceitar os dois formatos.
+
+Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
+</Update>
+
 <Update label="08 de Dez, 2026">
 ## Disputas e envio de evidências pela API
 
