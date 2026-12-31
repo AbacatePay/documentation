@@ -13,8 +13,8 @@ O formato depende de **quando o webhook foi criado**, e não muda depois:
 
 | Webhook criado | Formato | Como reconhecer |
 |---|---|---|
-| Até 01/03/2027 às 09h (Brasília) | [Formato antigo](#formato-antigo) | Header `X-Webhook-Signature` e `?webhookSecret=` na URL |
-| A partir de 01/03/2027 às 09h | [Standard Webhooks](#standard-webhooks) | Headers `webhook-id`, `webhook-timestamp` e `webhook-signature` |
+| A partir de 01/03/2027 às 09h (Brasília) | [Standard Webhooks](#standard-webhooks), o padrão | Headers `webhook-id`, `webhook-timestamp` e `webhook-signature` |
+| Antes disso | [Formato antigo](#formato-antigo) | Header `X-Webhook-Signature` e `?webhookSecret=` na URL |
 
 Os webhooks que você já tem continuam no formato antigo. Se você excluir um e criar outro depois dessa data, o novo chega como Standard Webhooks. Para não depender da data, aceite os dois: se o header `webhook-signature` existir, valide como Standard Webhooks; se não, como formato antigo.
 

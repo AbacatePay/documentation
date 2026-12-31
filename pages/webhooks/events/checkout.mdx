@@ -5,6 +5,8 @@ description: 'Payloads de checkout.completed, checkout.refunded e checkout.dispu
 icon: 'cart-shopping'
 ---
 
+import FormatoWebhook from '/snippets/formato-webhook.mdx'
+
 Os eventos `checkout.*` avisam os pagamentos, reembolsos e disputas do [checkout](/pages/cobrar/checkout), do [link de pagamento](/pages/cobrar/link-de-pagamento) e das [assinaturas](/pages/cobrar/assinaturas). A entrega, as retentativas e a verificação estão em [Webhooks](/pages/notificacoes/webhooks).
 
 | Evento | Quando dispara |
@@ -21,6 +23,8 @@ Em `data` chegam:
 - `payerInformation`: o método usado (`PIX`, `CARD` ou `BOLETO`), as UTMs e quem pagou.
 - `reason`: só no `checkout.refunded` e no `checkout.disputed`.
 
+<FormatoWebhook />
+
 <Tabs>
   <Tab title="checkout.completed">
     Disparado quando um pagamento do checkout é confirmado. O objeto dentro de `payerInformation` muda conforme o método.
@@ -29,8 +33,8 @@ Em `data` chegam:
       <Tab title="Pix">
         ```json
         {
-          "id": "log_Qw8eR2tY4uI6oP1aS3dF5gH7",
-          "event": "checkout.completed",
+          "type": "checkout.completed",
+          "timestamp": "2026-10-12T18:58:20.104Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -80,8 +84,8 @@ Em `data` chegam:
       <Tab title="Cartão">
         ```json
         {
-          "id": "log_Zx9cV1bN3mL5kJ7hG2fD4sA6",
-          "event": "checkout.completed",
+          "type": "checkout.completed",
+          "timestamp": "2026-10-12T18:57:02.311Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -132,8 +136,8 @@ Em `data` chegam:
 
         ```json
         {
-          "id": "log_Pl0oK9iJ8uH7yG6tF5rD4eS3",
-          "event": "checkout.completed",
+          "type": "checkout.completed",
+          "timestamp": "2026-10-12T14:25:02.940Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -182,8 +186,8 @@ Em `data` chegam:
       <Tab title="Boleto">
         ```json
         {
-          "id": "log_Mn4bV6cX8zL1kJ3hG5fD7sA9",
-          "event": "checkout.completed",
+          "type": "checkout.completed",
+          "timestamp": "2026-10-06T10:15:00.000Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -235,8 +239,8 @@ Em `data` chegam:
 
         ```json
         {
-          "id": "log_Rt5yU7iO9pA2sD4fG6hJ8kL1",
-          "event": "checkout.completed",
+          "type": "checkout.completed",
+          "timestamp": "2026-10-01T12:00:04.512Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -291,8 +295,8 @@ Em `data` chegam:
       <Tab title="Aberta">
         ```json
         {
-          "id": "log_Bv3nM5qW7eR9tY1uI3oP5aS7",
-          "event": "checkout.disputed",
+          "type": "checkout.disputed",
+          "timestamp": "2026-10-28T09:12:40.220Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -342,8 +346,8 @@ Em `data` chegam:
       <Tab title="Ganha">
         ```json
         {
-          "id": "log_Hg2fD4sA6zX8cV1bN3mL5kJ7",
-          "event": "checkout.disputed",
+          "type": "checkout.disputed",
+          "timestamp": "2026-11-20T15:03:11.874Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -393,8 +397,8 @@ Em `data` chegam:
       <Tab title="Perdida">
         ```json
         {
-          "id": "log_Yt6rE4wQ2aS8dF0gH3jK5lZ7",
-          "event": "checkout.disputed",
+          "type": "checkout.disputed",
+          "timestamp": "2026-11-20T15:03:11.874Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -450,8 +454,8 @@ Em `data` chegam:
       <Tab title="Pix">
         ```json
         {
-          "id": "log_Ui9oP1aS3dF5gH7jK9lZ2xC4",
-          "event": "checkout.refunded",
+          "type": "checkout.refunded",
+          "timestamp": "2026-10-14T11:30:00.000Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {
@@ -502,8 +506,8 @@ Em `data` chegam:
       <Tab title="Cartão">
         ```json
         {
-          "id": "log_Kj8hG6fD4sA2zX0cV8bN6mL4",
-          "event": "checkout.refunded",
+          "type": "checkout.refunded",
+          "timestamp": "2026-10-14T11:30:00.000Z",
           "apiVersion": 2,
           "devMode": false,
           "data": {

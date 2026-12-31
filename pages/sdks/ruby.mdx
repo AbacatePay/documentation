@@ -136,7 +136,32 @@ end
 
 ## Webhooks
 
-A AbacatePay usa **dois mecanismos** e a [documentação de segurança](/pages/webhooks/security) orienta usar os dois:
+Webhooks criados a partir de 01/03/2027 às 09h (Brasília) seguem o [Standard Webhooks](/pages/notificacoes/seguranca#standard-webhooks). A partir da versão 1.3.0, o SDK verifica a assinatura com o secret do webhook e recusa entregas com mais de 5 minutos:
+
+```ruby
+begin
+  event = AbacatePay::Webhooks.construct_standard_event(
+    payload:   request.body.read,
+    id:        request.headers['webhook-id'],
+    timestamp: request.headers['webhook-timestamp'],
+    signature: request.headers['webhook-signature'],
+    secret:    ENV['ABACATEPAY_WEBHOOK_SECRET']
+  )
+rescue AbacatePay::Webhooks::SignatureError
+  return head :unauthorized
+rescue AbacatePay::Webhooks::PayloadError
+  return head :bad_request
+end
+
+case event.type
+when 'checkout.completed'          then handle_payment(event.data)
+when 'subscription.payment_failed' then handle_dunning(event.data)
+end
+```
+
+### Webhooks criados antes de 01/03/2027
+
+Usam o [formato antigo](/pages/notificacoes/seguranca#formato-antigo), com **dois mecanismos**. Confira os dois:
 
 | Mecanismo | O que garante |
 |---|---|
@@ -173,7 +198,7 @@ end
 ```
 
 <Tip title="Idempotência é obrigatória" horizontal>
-A AbacatePay reentrega qualquer webhook que não responda 2xx. Guarde o `id` do evento com índice único no banco e responda 200 também para duplicatas, senão a reentrega não para.
+A AbacatePay reentrega qualquer webhook que não responda 2xx. Guarde o `webhook-id` (o `id` do corpo, no formato antigo) com índice único no banco e responda 200 também para duplicatas, senão a reentrega não para.
 </Tip>
 
 <Warning>

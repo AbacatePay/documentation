@@ -5,6 +5,8 @@ description: 'Payloads de payout.completed e payout.failed: saiba pelo webhook q
 icon: 'money-bill-transfer'
 ---
 
+import FormatoWebhook from '/snippets/formato-webhook.mdx'
+
 Os eventos `payout.*` avisam o resultado de um [saque](/pages/dinheiro/saques), a transferência do seu saldo para a conta bancária da loja, feito pelo dashboard ou pela API. O envio de Pix para outra pessoa ou empresa usa os eventos de [transferência](/pages/webhooks/events/transfers). A entrega, as retentativas e a verificação estão em [Webhooks](/pages/notificacoes/webhooks).
 
 | Evento | Quando dispara |
@@ -14,12 +16,14 @@ Os eventos `payout.*` avisam o resultado de um [saque](/pages/dinheiro/saques), 
 
 Saques não existem no [Modo Teste](/pages/comecar/modo-teste), então esses eventos só chegam em produção.
 
+<FormatoWebhook />
+
 <Tabs>
   <Tab title="payout.completed">
     ```json
     {
-      "id": "log_Sd4fG6hJ8kL0zX2cV4bN6mQ8",
-      "event": "payout.completed",
+      "type": "payout.completed",
+      "timestamp": "2026-11-10T13:30:08.412Z",
       "apiVersion": 2,
       "devMode": false,
       "data": {
@@ -43,8 +47,8 @@ Saques não existem no [Modo Teste](/pages/comecar/modo-teste), então esses eve
   <Tab title="payout.failed">
     ```json
     {
-      "id": "log_Jk6lZ8xC0vB2nM4qW6eR8tY0",
-      "event": "payout.failed",
+      "type": "payout.failed",
+      "timestamp": "2026-11-10T13:31:02.090Z",
       "apiVersion": 2,
       "devMode": false,
       "data": {

@@ -80,11 +80,11 @@ Respostas curtas para as dúvidas mais comuns. Cada uma leva à página com os d
   </Accordion>
 
   <Accordion title="A AbacatePay reenvia o evento se meu endpoint estiver fora do ar?">
-    Sim. As tentativas usam o mesmo `id` do evento, que serve para evitar processar o mesmo evento duas vezes. Os prazos estão em [Webhooks](/pages/notificacoes/webhooks).
+    Sim. As tentativas usam o mesmo `webhook-id`, que serve para evitar processar o mesmo evento duas vezes. Os prazos estão em [Webhooks](/pages/notificacoes/webhooks).
   </Accordion>
 
   <Accordion title="Como validar que um webhook veio da AbacatePay?">
-    Valide a assinatura da entrega: o header `webhook-signature` nos webhooks criados a partir de 01/03/2027, ou o `webhookSecret` da URL com o header `X-Webhook-Signature` nos anteriores. Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
+    Valide a assinatura da entrega: o header `webhook-signature`, calculado com o secret do seu webhook. Nos webhooks criados antes de 01/03/2027 às 09h (Brasília), confira o `webhookSecret` da URL e o header `X-Webhook-Signature`. Veja [Segurança dos webhooks](/pages/notificacoes/seguranca).
   </Accordion>
 </AccordionGroup>
 

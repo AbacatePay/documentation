@@ -5,6 +5,8 @@ description: 'Payloads de pix_key.received e pix_key.refunded: saiba pelo webhoo
 icon: 'key'
 ---
 
+import FormatoWebhook from '/snippets/formato-webhook.mdx'
+
 Os eventos `pix_key.*` avisam os Pix recebidos na [chave Pix da sua conta](/pages/dinheiro/chave-pix), aqueles que chegam sem uma cobrança por trás. A entrega, as retentativas e a verificação estão em [Webhooks](/pages/notificacoes/webhooks).
 
 | Evento | Quando dispara |
@@ -14,12 +16,14 @@ Os eventos `pix_key.*` avisam os Pix recebidos na [chave Pix da sua conta](/page
 
 Só contas com o Pix por chave liberado podem marcar esses eventos, e eles só existem em produção: webhooks do [Modo Teste](/pages/comecar/modo-teste) não os recebem. Uma contestação (MED) de um Pix recebido na chave não gera webhook.
 
+<FormatoWebhook />
+
 <Tabs>
   <Tab title="pix_key.received">
     ```json
     {
-      "id": "log_uRuGjMfQhP1nCPt5kuLBMWqn",
-      "event": "pix_key.received",
+      "type": "pix_key.received",
+      "timestamp": "2026-10-27T13:32:34.077Z",
       "apiVersion": 2,
       "devMode": false,
       "data": {
@@ -47,8 +51,8 @@ Só contas com o Pix por chave liberado podem marcar esses eventos, e eles só e
 
     ```json
     {
-      "id": "log_Gh5jK7lZ9xC1vB3nM5qW7eR9",
-      "event": "pix_key.refunded",
+      "type": "pix_key.refunded",
+      "timestamp": "2026-10-27T13:32:34.077Z",
       "apiVersion": 2,
       "devMode": false,
       "data": {

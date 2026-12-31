@@ -88,12 +88,12 @@ No dashboard, `COMPLETE` aparece como **Pago**, `UNDER_DISPUTE` como **Em disput
 
 ## Pela API
 
-Não há endpoint para listar os Pix recebidos na chave nem para reembolsar: a integração é pelo webhook. Para dar baixa, use o `pix_key.received`:
+Não há endpoint para listar os Pix recebidos na chave nem para reembolsar: a integração é pelo webhook. Para dar baixa, use o `pix_key.received` (nos webhooks criados antes de 01/03/2027, o [envelope é outro](/pages/notificacoes/webhooks#webhooks-criados-antes-de-01-03-2027)):
 
 ```json
 {
-  "id": "log_uRuGjMfQhP1nCPt5kuLBMWqn",
-  "event": "pix_key.received",
+  "type": "pix_key.received",
+  "timestamp": "2026-10-27T13:32:34.077Z",
   "apiVersion": 2,
   "devMode": false,
   "data": {
